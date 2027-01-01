@@ -3,10 +3,7 @@ package com.friendhost;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.multiplayer.ServerData;
-import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.network.chat.Component;
 
 public class JoinScreen extends Screen {
@@ -47,9 +44,7 @@ public class JoinScreen extends Screen {
             error = "That code is not valid.";
             return;
         }
-        ServerData data = new ServerData("Friend's world", address, ServerData.Type.OTHER);
-        ConnectScreen.startConnecting(this, this.minecraft,
-                ServerAddress.parseString(address), data, false, null);
+        Compat.connect(this, this.minecraft, address);
     }
 
     @Override

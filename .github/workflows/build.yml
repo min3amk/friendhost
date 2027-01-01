@@ -7,24 +7,47 @@ on:
 
 jobs:
   build:
+    name: ${{ matrix.loader }} ${{ matrix.mc }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { mc: "1.20.1", loader: fabric }
+          - { mc: "1.20.1", loader: forge }
+          - { mc: "1.20.4", loader: fabric }
+          - { mc: "1.20.4", loader: forge }
+          - { mc: "1.20.4", loader: neoforge }
+          - { mc: "1.21.1", loader: fabric }
+          - { mc: "1.21.1", loader: forge }
+          - { mc: "1.21.1", loader: neoforge }
+          - { mc: "1.21.4", loader: fabric }
+          - { mc: "1.21.4", loader: forge }
+          - { mc: "1.21.4", loader: neoforge }
     steps:
       - uses: actions/checkout@v4
 
+      # Java 17 for the 1.20.x builds, Java 21 for 1.21.x. Gradle picks the right one.
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 25
+          java-version: |
+            17
+            21
 
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 9.2.1
+          gradle-version: 8.10.2
 
       - name: Build
-        run: gradle build --no-daemon
+        run: gradle build --no-daemon -Pmc_version=${{ matrix.mc }} -Ploom.platform=${{ matrix.loader }}
 
       - name: Upload the mod jar
         uses: actions/upload-artifact@v4
         with:
-          name: friendhost-mod-26.2
-          path: build/libs/*.jar
+          name: friendhost-${{ matrix.loader }}-${{ matrix.mc }}
+          path: |
+            build/libs/*.jar
+            !build/libs/*-sources.jar
+            !build/libs/*-dev.jar
+            !build/libs/*-shadow.jar
