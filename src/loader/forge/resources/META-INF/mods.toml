@@ -1,0 +1,28 @@
+modLoader = "javafml"
+loaderVersion = "${forge_loader}"
+license = "MIT"
+
+[[mods]]
+modId = "${mod_id}"
+version = "${mod_version}"
+displayName = "Friend Host"
+description = '''
+Host your single-player world for friends with an invite code.
+Client-side mod: the host and the friends install it.
+'''
+# Client-only: do not require the mod on servers the player joins.
+displayTest = "IGNORE_SERVER_VERSION"
+
+[[dependencies.${mod_id}]]
+modId = "forge"
+${dep_required}
+versionRange = "${forge_range}"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.${mod_id}]]
+modId = "minecraft"
+${dep_required}
+versionRange = "${mc_range_forge}"
+ordering = "NONE"
+side = "CLIENT"

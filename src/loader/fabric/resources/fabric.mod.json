@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${mod_version}",
+  "name": "Friend Host",
+  "description": "Host your single-player world for friends with an invite code. Client-side mod: the host and the friends install it.",
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.friendhost.FabricEntry"]
+  },
+  "depends": {
+    "fabricloader": ">=${fabric_loader}",
+    "fabric-screen-api-v1": "*",
+    "minecraft": "${mc_range_fabric}",
+    "java": ">=${java_version}"
+  }
+}

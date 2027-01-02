@@ -1,33 +1,100 @@
 plugins {
-    id 'java-library'
-    id 'net.neoforged.moddev' version '2.0.148'
+    id 'java'
+    id 'dev.architectury.loom' version '1.9-SNAPSHOT'
 }
 
-version = mod_version
+// ---- Which loader / Minecraft version are we building? ----
+def loader = (findProperty('loom.platform') ?: 'neoforge').toString()
+def mc = mc_version.toString()
+
+def versionFile = file("versions/${mc}.properties")
+if (!versionFile.exists()) {
+    throw new GradleException("Unknown mc_version '${mc}'. Add versions/${mc}.properties.")
+}
+def v = new Properties()
+versionFile.withInputStream { v.load(it) }
+
+if (!(loader in ['fabric', 'forge', 'neoforge'])) {
+    throw new GradleException("Unknown loader '${loader}'. Use fabric, forge or neoforge.")
+}
+if (!v.containsKey("${loader}_version")) {
+    throw new GradleException("Minecraft ${mc} has no ${loader} build (see versions/${mc}.properties).")
+}
+
+def javaVersion = v.getProperty('java').toInteger()
+
+version = "${mod_version}+mc${mc}"
 group = mod_group_id
-
 base {
-    archivesName = mod_id
+    archivesName = "${mod_id}-${loader}"
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(javaVersion)
+    withSourcesJar()
+}
 
-neoForge {
-    version = project.neo_version
-
-    runs {
-        client {
-            client()
-        }
+// ---- Shared code + one shim per API generation + one entrypoint per loader ----
+sourceSets {
+    main {
+        java.srcDirs += [
+            "src/compat/${v.getProperty('compat')}/java",
+            "src/loader/${loader}/java"
+        ]
+        resources.srcDirs += ["src/loader/${loader}/resources"]
     }
+}
 
-    mods {
-        "${mod_id}" {
-            sourceSet(sourceSets.main)
-        }
+repositories {
+    maven { url = 'https://maven.fabricmc.net/' }
+    maven { url = 'https://maven.architectury.dev/' }
+    maven { url = 'https://maven.minecraftforge.net/' }
+    maven { url = 'https://maven.neoforged.net/releases' }
+}
+
+loom {
+    silentMojangMappingsLicense()
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${mc}"
+    mappings loom.officialMojangMappings()
+
+    if (loader == 'fabric') {
+        modImplementation "net.fabricmc:fabric-loader:${v.getProperty('fabric_loader')}"
+        modImplementation "net.fabricmc.fabric-api:fabric-api:${v.getProperty('fabric_version')}"
+    } else if (loader == 'forge') {
+        forge "net.minecraftforge:forge:${mc}-${v.getProperty('forge_version')}"
+    } else {
+        neoForge "net.neoforged:neoforge:${v.getProperty('neoforge_version')}"
     }
 }
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+    options.release = javaVersion
+}
+
+// ---- Fill in the mod metadata for the chosen loader ----
+processResources {
+    def props = [
+        mod_id         : mod_id,
+        mod_version    : version.toString(),
+        mc_range_fabric: v.getProperty('mc_range_fabric'),
+        mc_range_forge : v.getProperty('mc_range_forge'),
+        fabric_loader  : v.getProperty('fabric_loader'),
+        forge_loader   : v.getProperty('forge_loader', ''),
+        forge_range    : v.getProperty('forge_range', ''),
+        neoforge_range : v.getProperty('neoforge_range', ''),
+        dep_required   : v.getProperty('dep_required', 'type="required"'),
+        java_version   : javaVersion.toString()
+    ]
+    inputs.properties(props)
+    filesMatching(['fabric.mod.json', 'META-INF/mods.toml']) {
+        expand(props)
+    }
+    if (loader == 'neoforge') {
+        // NeoForge 1.20.5+ renamed mods.toml to neoforge.mods.toml.
+        rename('mods.toml', v.getProperty('neoforge_toml', 'neoforge.mods.toml'))
+    }
 }

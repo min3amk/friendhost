@@ -3,24 +3,24 @@ loaderVersion = "[1,)"
 license = "MIT"
 
 [[mods]]
-modId = "friendhost"
-version = "1.0.0"
+modId = "${mod_id}"
+version = "${mod_version}"
 displayName = "Friend Host"
 description = '''
 Host your single-player world for friends with an invite code.
 Client-side mod: the host and the friends install it.
 '''
 
-[[dependencies.friendhost]]
+[[dependencies.${mod_id}]]
 modId = "neoforge"
-type = "required"
-versionRange = "[21.1.0,)"
+${dep_required}
+versionRange = "${neoforge_range}"
 ordering = "NONE"
 side = "CLIENT"
 
-[[dependencies.friendhost]]
+[[dependencies.${mod_id}]]
 modId = "minecraft"
-type = "required"
-versionRange = "[1.21.1]"
+${dep_required}
+versionRange = "${mc_range_forge}"
 ordering = "NONE"
 side = "CLIENT"
