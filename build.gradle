@@ -17,7 +17,7 @@ versionFile.withInputStream { v.load(it) }
 if (!(loader in ['fabric', 'forge', 'neoforge'])) {
     throw new GradleException("Unknown loader '${loader}'. Use fabric, forge or neoforge.")
 }
-if (!v.containsKey("${loader}_version")) {
+if (!v.containsKey("${loader}_version".toString())) {
     throw new GradleException("Minecraft ${mc} has no ${loader} build (see versions/${mc}.properties).")
 }
 
