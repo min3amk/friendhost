@@ -77,7 +77,7 @@ public class HostScreen extends Screen {
         super.render(g, mouseX, mouseY, partialTick);
         int cx = this.width / 2;
         g.drawCenteredString(this.font, this.title, cx, 15, 0xFFFFFF);
-        g.drawString(this.font, "Public address (leave empty to detect your IP)", cx - 100, 34, 0xA0A0A0);
+        g.drawString(this.font, "Own address (optional, leave empty for automatic)", cx - 100, 34, 0xA0A0A0);
         g.drawString(this.font, "Port", cx - 100, 74, 0xA0A0A0);
 
         String code = HostManager.getCode();

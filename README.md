@@ -30,8 +30,14 @@ Loaders: `fabric`, `forge`, `neoforge`. The jar is in `build/libs/`.
 ## Use it
 - Host: load your world, press Esc, click **Host for friends**, click **Start hosting**, then **Copy invite code**.
 - Friend: on the title screen click **Join with code** and paste the code.
-- Friends outside your home network need port forwarding (default 25565) or a tunnel address typed in the address box.
+- No extra app is needed. **Start hosting** tries, in order:
+  1. Your router: the mod asks it to open the port (UPnP). Works on most home routers.
+  2. A free public tunnel (bore.pub), built into the mod. Used when your router cannot do it, for example when your internet provider shares one address between many customers.
+  3. Manual: shows your public IP, and you forward the port yourself.
+- The world must stay open while friends play. The port and tunnel close when you leave the world.
+- You can still type your own address (a domain or another tunnel) in the address box to skip the automatic step.
 - The invite code is only an address, so a friend does not need the same loader as you. Only the Minecraft version has to match.
+- The world is opened in offline mode so friends without a paid account can join. Anyone with the code can join, so only share it with people you trust.
 
 ## Adding another Minecraft version
 1. Copy the closest file in `versions/` and change the versions in it.

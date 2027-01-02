@@ -18,6 +18,7 @@ public final class Hooks {
 
     public static void onScreenInit(Screen screen, Consumer<AbstractWidget> addWidget) {
         Minecraft mc = Minecraft.getInstance();
+        HostManager.checkStopped();
 
         if (screen instanceof PauseScreen && mc.getSingleplayerServer() != null) {
             addWidget.accept(Button.builder(
